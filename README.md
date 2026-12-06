@@ -21,14 +21,9 @@
 ## Структура репозитория
 
 ```
-├── data/
-│   ├── raw/                   # исходный listings.csv (Inside Airbnb)
-│   └── stations/              # собранные данные о станциях
-│   └── tourism/               # Собранные данные о достопримечательностях
-├── notebooks/
 │   ├── 01_read_data.ipynb            # чтение данных
 │   ├── 02_parsing.ipynb              # сбор дополнительной информации 
-│   └── 03_modeling.ipynb             # создание и обучение модели
+│   └── 03_training.ipynb             # создание и обучение модели
 │   └── model.pkl                     # обученный Pipeline
 └── README.md
 ```
