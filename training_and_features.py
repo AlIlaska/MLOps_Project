@@ -55,10 +55,6 @@ def prepare_data(df, stations, tourism):
     df['beds'] = df['beds'].fillna(df['bedrooms']).fillna(1)
     df['accommodates'] = df['accommodates'].fillna(0)
     df['bathrooms'] = df['bathrooms'].fillna(0)
-    
-    lower = df['price'].quantile(0.001)
-    upper = df['price'].quantile(0.99)
-    df['price'] = df['price'].clip(lower=lower, upper=upper)
 
     property_type_dict = {'Private room in bed and breakfast': 'Room in bed and breakfast',
                       'Private room in townhouse': 'Room in townhouse',
@@ -79,8 +75,7 @@ def prepare_data(df, stations, tourism):
     df["distance_to_station_m"] = distance_stations.round(0)
     df["stations_name"] = nearest_stations["stations_name"].to_numpy()
     df["stations_line"] = nearest_stations["stations_line"].to_numpy()
-    df['stations_line'] = df['stations_line'].apply(lambda x: x.split(';'))
-    df["stations_line"] = df["stations_line"].fillna("Unknown").astype(str)
+    df["stations_line"] = df["stations_line"].fillna("Unknown").astype(str).str.split(";")
 
     distance_landmark, idx_landmark = tree.query(homes)
     nearest_landmark = tourism.iloc[idx_landmark]
@@ -88,7 +83,7 @@ def prepare_data(df, stations, tourism):
     df["landmarks_1km"] = tree.query_ball_point(homes, 1000, return_length=True)
     df["landmark_name"] = nearest_landmark["landmark_name"].to_numpy()
     df["landmark_type"] = nearest_landmark["landmark_type"].to_numpy()
-    df['landmark_type'] = df['landmark_type'].apply(lambda x: x.split(';'))
+    df["landmark_type"] = df["landmark_type"].fillna("Unknown").astype(str).str.split(";")
 
     df = df.drop(["listing_id", 'snapshot_date', 'latitude', 'longitude'], axis=1)
         
@@ -96,8 +91,12 @@ def prepare_data(df, stations, tourism):
     X_train, y_train = split_month(df, 3)
     X_val, y_val = split_month(df, 6)
     X_test, y_test = split_month(df, 9)
-    print(f"Размеры: train={len(X_train)}, val={len(X_val)}, test={len(X_test)}")
 
+    lower = y_train.quantile(0.001)
+    upper = y_train.quantile(0.99)
+    y_train = y_train.clip(lower=lower, upper=upper)
+
+    print(f"Размеры: train={len(X_train)}, val={len(X_val)}, test={len(X_test)}")
 
     return X_train, y_train, X_val, y_val, X_test, y_test
 
