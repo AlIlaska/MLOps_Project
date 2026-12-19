@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from MLOps_Project.api import app, get_pipeline
+from api import app, get_pipeline
 
 
 @pytest.fixture
